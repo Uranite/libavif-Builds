@@ -13,7 +13,7 @@ gen_dir="$work/gen"
 use_dir="$work/use"
 pgo_dir="$work/pgo"
 profdata="$pgo_dir/default.profdata"
-out_dir="$work_root/out/$PLATFORM_LABEL"
+out_dir="$work_root/out/$PLATFORM_LABEL/$NAME"
 images="${PGO_IMAGES:-$work_root/images}"
 preset="4"
 
@@ -80,8 +80,10 @@ build_stage() {
     local ldflags="$3"
     shift 3
     export CFLAGS="$cflags" CXXFLAGS="$cflags" LDFLAGS="$ldflags"
-    cmake "${cmake_args[@]}" -B "$dir" \
-        ${CMAKE_AR:+-DCMAKE_AR="$CMAKE_AR"} ${CMAKE_RANLIB:+-DCMAKE_RANLIB="$CMAKE_RANLIB"} \
+    local ar_args=()
+    if [ -n "${CMAKE_AR:-}" ]; then ar_args+=("-DCMAKE_AR=$CMAKE_AR"); fi
+    if [ -n "${CMAKE_RANLIB:-}" ]; then ar_args+=("-DCMAKE_RANLIB=$CMAKE_RANLIB"); fi
+    cmake "${cmake_args[@]}" "${ar_args[@]}" -B "$dir" \
         "-DCMAKE_C_FLAGS=$cflags" \
         "-DCMAKE_CXX_FLAGS=$cflags" \
         "-DCMAKE_EXE_LINKER_FLAGS=$ldflags"
@@ -98,6 +100,19 @@ probe() {
     esac
 }
 
+run_training() {
+    local rc=0
+    "$@" || rc=$?
+    if [ "$rc" -eq 132 ] || [ "$rc" -eq 4 ]; then
+        echo "::warning::runner CPU cannot execute '$NAME'; skipping this variant"
+        if [ -n "${GITHUB_OUTPUT:-}" ]; then
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+        fi
+        exit 77
+    fi
+    return "$rc"
+}
+
 train_profile() {
     local img stem
     local imgs=("$images"/*.png)
@@ -111,10 +126,10 @@ train_profile() {
     echo "profiling $NAME on ${#imgs[@]} images with preset $preset"
     for img in "${imgs[@]}"; do
         stem="$work/train/$(basename "${img%.png}")"
-        "$gen_dir/avifenc" -c svt -s "$preset" -q 60 -y 444 -d 10 "$img" "$stem-svt-444.avif"
-        "$gen_dir/avifenc" -c aom -s 6 -q 60 -y 444 -d 10 "$img" "$stem-aom-444.avif"
-        "$gen_dir/avifdec" "$stem-svt-444.avif" "$stem-svt-444.png"
-        "$gen_dir/avifdec" "$stem-aom-444.avif" "$stem-aom-444.png"
+        run_training "$gen_dir/avifenc" -c svt -s "$preset" -q 60 -y 444 -d 10 "$img" "$stem-svt-444.avif"
+        run_training "$gen_dir/avifenc" -c aom -s 6 -q 60 -y 444 -d 10 "$img" "$stem-aom-444.avif"
+        run_training "$gen_dir/avifdec" "$stem-svt-444.avif" "$stem-svt-444.png"
+        run_training "$gen_dir/avifdec" "$stem-aom-444.avif" "$stem-aom-444.png"
     done
     unset LLVM_PROFILE_FILE
     rm -rf "$work/train"
@@ -162,8 +177,10 @@ rc=0
 probe "$gen_dir/avifenc" --version || rc=$?
 if [ "$rc" -eq 2 ]; then
     echo "::warning::runner CPU cannot execute '$NAME'; skipping this variant"
-    echo "skipped=true" >> "${GITHUB_OUTPUT:?GITHUB_OUTPUT is required}"
-    exit 0
+    if [ -n "${GITHUB_OUTPUT:-}" ]; then
+        echo "skipped=true" >> "$GITHUB_OUTPUT"
+    fi
+    exit 77
 fi
 if [ "$rc" -ne 0 ]; then
     echo "instrumented avifenc for '$NAME' failed to run (exit $rc)" >&2

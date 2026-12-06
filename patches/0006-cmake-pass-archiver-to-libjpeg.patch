@@ -1,0 +1,26 @@
+diff --git a/cmake/Modules/LocalJpeg.cmake b/cmake/Modules/LocalJpeg.cmake
+index d6e3e6b318..56ddc67c98 100644
+--- a/cmake/Modules/LocalJpeg.cmake
++++ b/cmake/Modules/LocalJpeg.cmake
+@@ -49,6 +49,13 @@ else()
+     #
+     #     WITH_CRT_DLL
+     avif_git_download_args(_jpeg_download_args "https://github.com/libjpeg-turbo/libjpeg-turbo.git" "${AVIF_JPEG_TAG}")
++    set(_jpeg_archiver_args)
++    if(CMAKE_AR)
++        list(APPEND _jpeg_archiver_args -DCMAKE_AR=${CMAKE_AR})
++    endif()
++    if(CMAKE_RANLIB)
++        list(APPEND _jpeg_archiver_args -DCMAKE_RANLIB=${CMAKE_RANLIB})
++    endif()
+     ExternalProject_Add(
+         libjpeg
+         PREFIX ${CMAKE_CURRENT_BINARY_DIR}/libjpeg
+@@ -66,6 +73,7 @@ else()
+                    -DCMAKE_BUILD_TYPE=Release
+                    -DWITH_TURBOJPEG=OFF
+                    -DWITH_CRT_DLL=ON
++                   ${_jpeg_archiver_args}
+         BUILD_BYPRODUCTS ${BUILD_BYPRODUCTS}
+         INSTALL_COMMAND ""
+     )

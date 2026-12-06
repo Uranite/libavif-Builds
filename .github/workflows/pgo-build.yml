@@ -347,33 +347,46 @@ jobs:
           path: ${{ runner.temp }}/libavif-pgo/images
           key: libavif-pgo-images-kodak-v1
       - name: Build
+        id: build
         env:
           MATRIX: ${{ needs.prepare.outputs.matrix_linux }}
         run: |
           set -euo pipefail
           failed=()
+          built_any=false
           while IFS= read -r entry; do
             export NAME="$(jq -r .name <<< "$entry")"
             export ARCH_FLAGS="$(jq -r .arch <<< "$entry")"
             export BASE_OPT="$(jq -r .base <<< "$entry")"
             export LINK_OPT="$(jq -r .link <<< "$entry")"
             export FALLBACK_ARCH="$(jq -r .fallback <<< "$entry")"
-            if bash scripts/build-libavif.sh; then
-              echo "built $NAME"
-            else
-              echo "::error::variant $NAME failed"
-              failed+=("$NAME")
-            fi
+            rc=0
+            bash scripts/build-libavif.sh || rc=$?
+            case "$rc" in
+              0)
+                built_any=true
+                echo "built $NAME"
+                ;;
+              77)
+                echo "::notice::variant $NAME skipped (runner CPU unsupported)"
+                ;;
+              *)
+                echo "::error::variant $NAME failed (exit $rc)"
+                failed+=("$NAME")
+                ;;
+            esac
           done < <(jq -c '.include[]' <<< "$MATRIX")
+          echo "built_any=$built_any" >> "$GITHUB_OUTPUT"
           [ ${#failed[@]} -eq 0 ] || exit 1
       - name: Upload workflow artifacts
+        if: ${{ steps.build.outputs.built_any == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: libavif-linux-x86-64
           path: ${{ runner.temp }}/libavif-pgo/out/*/*/*
           if-no-files-found: error
       - name: Upload to release
-        if: ${{ inputs.publish_release }}
+        if: ${{ inputs.publish_release && steps.build.outputs.built_any == 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -421,41 +434,55 @@ jobs:
         with:
           path: ${{ runner.temp }}/libavif-pgo/images
           key: libavif-pgo-images-kodak-v1
-      - name: Select system ranlib
+      - name: Select LLVM archiver
         run: |
           set -euo pipefail
+          llvm_bin="$(brew --prefix llvm)/bin"
           {
-            echo "CMAKE_RANLIB=/usr/bin/ranlib"
-            echo "CMAKE_AR=/usr/bin/ar"
+            echo "CMAKE_AR=$llvm_bin/llvm-ar"
+            echo "CMAKE_RANLIB=$llvm_bin/llvm-ranlib"
           } >> "$GITHUB_ENV"
       - name: Build
+        id: build
         env:
           MATRIX: ${{ needs.prepare.outputs.matrix_macos }}
         run: |
           set -euo pipefail
           failed=()
+          built_any=false
           while IFS= read -r entry; do
             export NAME="$(jq -r .name <<< "$entry")"
             export ARCH_FLAGS="$(jq -r .arch <<< "$entry")"
             export BASE_OPT="$(jq -r .base <<< "$entry")"
             export LINK_OPT="$(jq -r .link <<< "$entry")"
             export FALLBACK_ARCH="$(jq -r .fallback <<< "$entry")"
-            if bash scripts/build-libavif.sh; then
-              echo "built $NAME"
-            else
-              echo "::error::variant $NAME failed"
-              failed+=("$NAME")
-            fi
+            rc=0
+            bash scripts/build-libavif.sh || rc=$?
+            case "$rc" in
+              0)
+                built_any=true
+                echo "built $NAME"
+                ;;
+              77)
+                echo "::notice::variant $NAME skipped (runner CPU unsupported)"
+                ;;
+              *)
+                echo "::error::variant $NAME failed (exit $rc)"
+                failed+=("$NAME")
+                ;;
+            esac
           done < <(jq -c '.include[]' <<< "$MATRIX")
+          echo "built_any=$built_any" >> "$GITHUB_OUTPUT"
           [ ${#failed[@]} -eq 0 ] || exit 1
       - name: Upload workflow artifacts
+        if: ${{ steps.build.outputs.built_any == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: libavif-macos-arm64
           path: ${{ runner.temp }}/libavif-pgo/out/*/*/*
           if-no-files-found: error
       - name: Upload to release
-        if: ${{ inputs.publish_release }}
+        if: ${{ inputs.publish_release && steps.build.outputs.built_any == 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -503,35 +530,45 @@ jobs:
           path: ${{ runner.temp }}/libavif-pgo/images
           key: libavif-pgo-images-kodak-v1-windows
       - name: Build
+        id: build
         shell: pwsh
         env:
           MATRIX: ${{ needs.prepare.outputs.matrix_windows_x64 }}
         run: |
           $ErrorActionPreference = 'Stop'
           $failed = @()
+          $builtAny = $false
           foreach ($e in ($env:MATRIX | ConvertFrom-Json).include) {
             $env:NAME = $e.name
             $env:ARCH_FLAGS = $e.arch
             $env:BASE_OPT = $e.base
             $env:LINK_OPT = $e.link
             $env:FALLBACK_ARCH = $e.fallback
+            $env:BUILD_SKIPPED = ''
             try {
               & ./scripts/build-libavif.ps1
-              Write-Host "built $($e.name)"
+              if ($env:BUILD_SKIPPED -eq '1') {
+                Write-Host "::notice::variant $($e.name) skipped (runner CPU unsupported)"
+              } else {
+                $builtAny = $true
+                Write-Host "built $($e.name)"
+              }
             } catch {
               Write-Host "::error::variant $($e.name) failed: $_"
               $failed += $e.name
             }
           }
+          "built_any=$($builtAny.ToString().ToLower())" | Add-Content $env:GITHUB_OUTPUT
           if ($failed.Count -gt 0) { exit 1 }
       - name: Upload workflow artifacts
+        if: ${{ steps.build.outputs.built_any == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: libavif-windows-x86-64
           path: ${{ runner.temp }}/libavif-pgo/out/*/*/*
           if-no-files-found: error
       - name: Upload to release
-        if: ${{ inputs.publish_release }}
+        if: ${{ inputs.publish_release && steps.build.outputs.built_any == 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -578,35 +615,45 @@ jobs:
           path: ${{ runner.temp }}/libavif-pgo/images
           key: libavif-pgo-images-kodak-v1-windows
       - name: Build
+        id: build
         shell: pwsh
         env:
           MATRIX: ${{ needs.prepare.outputs.matrix_windows_arm64 }}
         run: |
           $ErrorActionPreference = 'Stop'
           $failed = @()
+          $builtAny = $false
           foreach ($e in ($env:MATRIX | ConvertFrom-Json).include) {
             $env:NAME = $e.name
             $env:ARCH_FLAGS = $e.arch
             $env:BASE_OPT = $e.base
             $env:LINK_OPT = $e.link
             $env:FALLBACK_ARCH = $e.fallback
+            $env:BUILD_SKIPPED = ''
             try {
               & ./scripts/build-libavif.ps1
-              Write-Host "built $($e.name)"
+              if ($env:BUILD_SKIPPED -eq '1') {
+                Write-Host "::notice::variant $($e.name) skipped (runner CPU unsupported)"
+              } else {
+                $builtAny = $true
+                Write-Host "built $($e.name)"
+              }
             } catch {
               Write-Host "::error::variant $($e.name) failed: $_"
               $failed += $e.name
             }
           }
+          "built_any=$($builtAny.ToString().ToLower())" | Add-Content $env:GITHUB_OUTPUT
           if ($failed.Count -gt 0) { exit 1 }
       - name: Upload workflow artifacts
+        if: ${{ steps.build.outputs.built_any == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: libavif-windows-arm64
           path: ${{ runner.temp }}/libavif-pgo/out/*/*/*
           if-no-files-found: error
       - name: Upload to release
-        if: ${{ inputs.publish_release }}
+        if: ${{ inputs.publish_release && steps.build.outputs.built_any == 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

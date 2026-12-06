@@ -19,7 +19,7 @@ $genDir = Join-Path $work 'gen'
 $useDir = Join-Path $work 'use'
 $pgoDir = Join-Path $work 'pgo'
 $profData = Join-Path $pgoDir 'default.profdata'
-$outDir = Join-Path (Join-Path $workRoot 'out') $env:PLATFORM_LABEL
+$outDir = Join-Path (Join-Path (Join-Path $workRoot 'out') $env:PLATFORM_LABEL) $env:NAME
 $images = if ($env:PGO_IMAGES) { $env:PGO_IMAGES } else { Join-Path $workRoot 'images' }
 $preset = '4'
 
@@ -119,12 +119,31 @@ function Invoke-Training {
     New-Item -ItemType Directory -Force $pgoDir, (Join-Path $work 'train') | Out-Null
     $env:LLVM_PROFILE_FILE = Join-Path $pgoDir '%p.profraw'
     Write-Host "profiling $($env:NAME) on $($pngs.Count) images with preset $preset"
-    foreach ($png in $pngs) {
-        $stem = Join-Path (Join-Path $work 'train') $png.BaseName
-        & (Join-Path $genDir 'avifenc.exe') -c svt -s $preset -q 60 -y 444 -d 10 $png.FullName "$stem-svt-444.avif"
-        & (Join-Path $genDir 'avifenc.exe') -c aom -s 6 -q 60 -y 444 -d 10 $png.FullName "$stem-aom-444.avif"
-        & (Join-Path $genDir 'avifdec.exe') "$stem-svt-444.avif" "$stem-svt-444.png"
-        & (Join-Path $genDir 'avifdec.exe') "$stem-aom-444.avif" "$stem-aom-444.png"
+    $previous = $PSNativeCommandUseErrorActionPreference
+    $PSNativeCommandUseErrorActionPreference = $false
+    try {
+        foreach ($png in $pngs) {
+            $stem = Join-Path (Join-Path $work 'train') $png.BaseName
+            $commands = @(
+                @((Join-Path $genDir 'avifenc.exe'), '-c', 'svt', '-s', $preset, '-q', '60', '-y', '444', '-d', '10', $png.FullName, "$stem-svt-444.avif"),
+                @((Join-Path $genDir 'avifenc.exe'), '-c', 'aom', '-s', '6', '-q', '60', '-y', '444', '-d', '10', $png.FullName, "$stem-aom-444.avif"),
+                @((Join-Path $genDir 'avifdec.exe'), "$stem-svt-444.avif", "$stem-svt-444.png"),
+                @((Join-Path $genDir 'avifdec.exe'), "$stem-aom-444.avif", "$stem-aom-444.png")
+            )
+            foreach ($cmd in $commands) {
+                $exe = $cmd[0]
+                $cmdArgs = @($cmd[1..($cmd.Count - 1)])
+                & $exe @cmdArgs
+                $rc = [long]$LASTEXITCODE
+                if (Test-Sigill $rc) {
+                    $script:VariantSkipped = $true
+                    return
+                }
+                if ($rc -ne 0) { throw "$exe failed (exit $rc)" }
+            }
+        }
+    } finally {
+        $PSNativeCommandUseErrorActionPreference = $previous
     }
     Remove-Item Env:LLVM_PROFILE_FILE
     Remove-Item -Recurse -Force (Join-Path $work 'train')
@@ -175,12 +194,19 @@ Invoke-BuildStage $genDir "$($env:ARCH_FLAGS) $($env:BASE_OPT) $genPgo -ftempora
 $rc = Invoke-Probe (Join-Path $genDir 'avifenc.exe') @('--version')
 if (Test-Sigill $rc) {
     Write-Host "::warning::runner CPU cannot execute '$($env:NAME)'; skipping this variant"
-    "skipped=true" | Add-Content $env:GITHUB_OUTPUT
-    exit 0
+    $env:BUILD_SKIPPED = '1'
+    if ($env:GITHUB_OUTPUT) { "skipped=true" | Add-Content $env:GITHUB_OUTPUT }
+    return
 }
 if ($rc -ne 0) { throw "instrumented avifenc for '$($env:NAME)' failed to run (exit $rc)" }
 
 Invoke-Training
+if ($script:VariantSkipped) {
+    Write-Host "::warning::runner CPU cannot execute '$($env:NAME)'; skipping this variant"
+    $env:BUILD_SKIPPED = '1'
+    if ($env:GITHUB_OUTPUT) { "skipped=true" | Add-Content $env:GITHUB_OUTPUT }
+    return
+}
 
 $useFlags = "$($env:ARCH_FLAGS) $($env:BASE_OPT) -fprofile-use=$(ConvertTo-CmakePath $profData) -fvisibility=hidden -fvisibility-inlines-hidden -Wno-profile-instr-unprofiled -Wno-profile-instr-out-of-date -Wno-profile-instr-missing"
 $useLink = "$($env:LINK_OPT) -fprofile-use=$(ConvertTo-CmakePath $profData) -fvisibility=hidden -fvisibility-inlines-hidden"
