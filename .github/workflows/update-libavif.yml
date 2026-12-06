@@ -1,0 +1,54 @@
+name: Update libavif
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Upstream branch, tag, or commit (default: the ref in pin.json)"
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: update-libavif
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  update:
+    name: Update pin to latest upstream commit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Update libavif
+        id: update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPSTREAM_REF: ${{ inputs.ref }}
+        run: bash scripts/update-libavif.sh
+
+      - name: Commit and push
+        if: steps.update.outputs.pin_changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pin.json
+          git commit -m "Update libavif to ${{ steps.update.outputs.version }}"
+          git push
+
+      # Pushes made with GITHUB_TOKEN do not start workflow runs, so start the
+      # PGO build explicitly after a new upstream commit is pinned.
+      - name: Trigger PGO build
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run pgo-build.yml --ref main \
+            -f source_repo="${{ steps.update.outputs.repo }}" \
+            -f source_ref="${{ steps.update.outputs.commit }}"

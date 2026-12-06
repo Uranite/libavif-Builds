@@ -1,0 +1,12 @@
+diff --git a/cmake/Modules/LocalDav1d.cmake b/cmake/Modules/LocalDav1d.cmake
+index a199150854..ed78d2b03a 100644
+--- a/cmake/Modules/LocalDav1d.cmake
++++ b/cmake/Modules/LocalDav1d.cmake
+@@ -101,6 +101,7 @@ function(avif_build_local_dav1d)
+         UPDATE_COMMAND ""
+         CONFIGURE_COMMAND
+             ${CMAKE_COMMAND} -E env ${dav1d_env_vars} ${MESON_EXECUTABLE} setup --buildtype=release --default-library=static
++            -Db_staticpic=true
+             --prefix=<INSTALL_DIR> --libdir=lib -Denable_asm=true -Denable_tools=false -Denable_examples=false
+             -Denable_tests=false ${EXTRA_ARGS} <SOURCE_DIR>
+         BUILD_COMMAND ${CMAKE_COMMAND} -E env "PATH=${PATH}" ${NINJA_EXECUTABLE} -C <BINARY_DIR>

@@ -1,0 +1,13 @@
+diff --git a/cmake/Modules/LocalJpeg.cmake b/cmake/Modules/LocalJpeg.cmake
+index d6e3e6b318..ff813962d7 100644
+--- a/cmake/Modules/LocalJpeg.cmake
++++ b/cmake/Modules/LocalJpeg.cmake
+@@ -2,7 +2,7 @@ set(AVIF_JPEG_TAG "9217719d3a58633923b096af4c1d50d304768a64") # 3.1.4.1
+ 
+ add_library(JPEG::JPEG STATIC IMPORTED GLOBAL)
+ 
+-if(MSVC)
++if(MSVC OR CMAKE_C_SIMULATE_ID STREQUAL "MSVC")
+     set(JPEG_STATIC_SUFFIX "-static")
+ else()
+     set(JPEG_STATIC_SUFFIX "")
