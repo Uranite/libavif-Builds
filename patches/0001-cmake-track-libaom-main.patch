@@ -4,7 +4,7 @@ index bd42145090..d3ad7fee54 100644
 +++ b/cmake/Modules/LocalAom.cmake
 @@ -1,4 +1,4 @@
 -set(AVIF_AOM_GIT_TAG b141d9c45db236335351c8a4b2a14b3ade27c937) # v3.15.3
-+set(AVIF_AOM_GIT_TAG main)
++set(AVIF_AOM_GIT_TAG "@AOM_PIN@")
  
  set(AOM_EXT_SOURCE_DIR "${AVIF_SOURCE_DIR}/ext/aom")
  set(LIB_FILENAME "${AOM_EXT_SOURCE_DIR}/build.libavif/${CMAKE_STATIC_LIBRARY_PREFIX}aom${CMAKE_STATIC_LIBRARY_SUFFIX}")

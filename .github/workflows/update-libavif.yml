@@ -1,4 +1,4 @@
-name: Update libavif
+name: Update pins
 
 on:
   schedule:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "Upstream branch, tag, or commit (default: the ref in pin.json)"
+        description: "libavif branch, tag, or commit (default: the ref in pin.json)"
         required: false
         default: ""
         type: string
@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   update:
-    name: Update pin to latest upstream commit
+    name: Update pins to latest upstream commits
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -39,7 +39,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add pin.json
-          git commit -m "Update libavif to ${{ steps.update.outputs.version }}"
+          git commit -m "Update pins: libavif ${{ steps.update.outputs.version }}, libaom ${{ steps.update.outputs.aom_version }}, SVT-AV1-Tritium ${{ steps.update.outputs.svt_version }}"
           git push
 
       # Pushes made with GITHUB_TOKEN do not start workflow runs, so start the

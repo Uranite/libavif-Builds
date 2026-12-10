@@ -56,6 +56,8 @@ jobs:
       sha: ${{ steps.resolve.outputs.sha }}
       title: ${{ steps.resolve.outputs.title }}
       source_repo: ${{ steps.resolve.outputs.source_repo }}
+      aom_sha: ${{ steps.resolve.outputs.aom_sha }}
+      svt_sha: ${{ steps.resolve.outputs.svt_sha }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -74,6 +76,12 @@ jobs:
 
           pin_repo="$(jq -r '.repo // empty' pin.json)"
           pin_sha="$(jq -r '.sha // empty' pin.json)"
+          aom_sha="$(jq -r '.deps.aom.sha // empty' pin.json)"
+          svt_sha="$(jq -r '.deps.svt.sha // empty' pin.json)"
+          if [ -z "$aom_sha" ] || [ -z "$svt_sha" ]; then
+            echo "::error::pin.json must pin both aom and svt"
+            exit 1
+          fi
           source_repo="${REPO_INPUT:-${pin_repo:-AOMediaCodec/libavif}}"
           source_ref="${REF_INPUT:-${pin_sha:-main}}"
 
@@ -265,6 +273,8 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "title=libavif $date ${sha:0:9}" >> "$GITHUB_OUTPUT"
           echo "source_repo=$source_repo" >> "$GITHUB_OUTPUT"
+          echo "aom_sha=$aom_sha" >> "$GITHUB_OUTPUT"
+          echo "svt_sha=$svt_sha" >> "$GITHUB_OUTPUT"
 
           {
             ref_note=""
@@ -323,6 +333,8 @@ jobs:
       BASE_OPT: ""
       LINK_OPT: ""
       SOURCE: ${{ needs.prepare.outputs.source_repo }}@${{ needs.prepare.outputs.sha }}
+      AOM_PIN: ${{ needs.prepare.outputs.aom_sha }}
+      SVT_PIN: ${{ needs.prepare.outputs.svt_sha }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -407,6 +419,8 @@ jobs:
       BASE_OPT: ""
       LINK_OPT: ""
       SOURCE: ${{ needs.prepare.outputs.source_repo }}@${{ needs.prepare.outputs.sha }}
+      AOM_PIN: ${{ needs.prepare.outputs.aom_sha }}
+      SVT_PIN: ${{ needs.prepare.outputs.svt_sha }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -503,6 +517,8 @@ jobs:
       BASE_OPT: ""
       LINK_OPT: ""
       SOURCE: ${{ needs.prepare.outputs.source_repo }}@${{ needs.prepare.outputs.sha }}
+      AOM_PIN: ${{ needs.prepare.outputs.aom_sha }}
+      SVT_PIN: ${{ needs.prepare.outputs.svt_sha }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -589,6 +605,8 @@ jobs:
       BASE_OPT: ""
       LINK_OPT: ""
       SOURCE: ${{ needs.prepare.outputs.source_repo }}@${{ needs.prepare.outputs.sha }}
+      AOM_PIN: ${{ needs.prepare.outputs.aom_sha }}
+      SVT_PIN: ${{ needs.prepare.outputs.svt_sha }}
     steps:
       - uses: actions/checkout@v7
         with:

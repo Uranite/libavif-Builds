@@ -159,6 +159,8 @@ package() {
         echo "variant: $NAME"
         echo "platform: $PLATFORM_LABEL"
         echo "source: ${SOURCE:-unknown}"
+        echo "aom: ${AOM_PIN:-unknown}"
+        echo "svt: ${SVT_PIN:-unknown}"
         echo "arch_flags: $ARCH_FLAGS"
         echo "compiler: $(clang --version | head -n 1)"
     } > "$out_dir/BUILD-INFO.txt"

@@ -172,10 +172,14 @@ function Export-Package {
         Copy-Item (Join-Path $useDir "$exe.exe") $outDir
     }
     $source = if ($env:SOURCE) { $env:SOURCE } else { 'unknown' }
+    $aom = if ($env:AOM_PIN) { $env:AOM_PIN } else { 'unknown' }
+    $svt = if ($env:SVT_PIN) { $env:SVT_PIN } else { 'unknown' }
     @(
         "variant: $($env:NAME)",
         "platform: $($env:PLATFORM_LABEL)",
         "source: $source",
+        "aom: $aom",
+        "svt: $svt",
         "arch_flags: $($env:ARCH_FLAGS)",
         "compiler: $((clang --version | Select-Object -First 1))"
     ) | Set-Content (Join-Path $outDir 'BUILD-INFO.txt')
