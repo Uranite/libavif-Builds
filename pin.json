@@ -1,13 +1,13 @@
 {
   "repo": "AOMediaCodec/libavif",
   "ref": "main",
-  "sha": "117993187dd24c6ba9cc59c95d1a0467ca0611ae",
-  "date": "2026-12-01T13:30:52Z",
+  "sha": "9955e54b06e31fce446811f8061a628e3a980cac",
+  "date": "2026-12-11T19:36:28Z",
   "deps": {
     "aom": {
       "repo": "https://aomedia.googlesource.com/aom",
       "ref": "main",
-      "sha": "39c1b603d28e5be52ceb6ed47ff16d5cd647e833"
+      "sha": "41abf48792038b73247d2534afb10d1f72d31132"
     },
     "svt": {
       "repo": "https://github.com/Uranite/svt-av1-tritium.git",
