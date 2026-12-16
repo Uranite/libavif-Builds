@@ -1,6 +1,6 @@
 name: PGO Build
 
-run-name: PGO build ${{ inputs.source_ref || 'pinned' }} (${{ inputs.variants }})
+run-name: PGO build${{ inputs.source_ref && ' ' || '' }}${{ inputs.source_ref }} (${{ inputs.variants }})
 
 on:
   workflow_dispatch:
