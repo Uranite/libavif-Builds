@@ -281,7 +281,7 @@ jobs:
             if [ "$source_ref" != "$sha" ]; then
               ref_note=" (ref \`$source_ref\`)"
             fi
-            echo "PGO + LTO optimized static builds of libavif, built from \`$source_repo@$sha\`$ref_note."
+            echo "PGO + LTO optimized static builds of libavif, built from \`$source_repo@${sha:0:7}\`$ref_note"
             echo
             echo "Each archive contains \`avifenc\`, \`avifdec\`, \`avifgainmaputil\` and \`BUILD-INFO.txt\`."
             echo "Encoders/decoders are built from source (libaom, dav1d and SVT-AV1, all statically linked)."
