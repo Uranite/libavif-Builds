@@ -84,7 +84,7 @@ read -r COMMIT COMMIT_DATE < <(
 )
 [[ -n "$COMMIT" ]] || die "could not resolve ${UPSTREAM_REPO}@${UPSTREAM_REF}"
 
-SHORT_COMMIT="${COMMIT:0:12}"
+SHORT_COMMIT="${COMMIT:0:7}"
 
 log "Upstream : ${UPSTREAM_REPO}@${UPSTREAM_REF}"
 log "Commit   : ${COMMIT} (${COMMIT_DATE})"
@@ -163,7 +163,7 @@ if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
         for key in "${DEP_KEYS[@]}"; do
             dep_sha="${DEP_SHAS[$key]}"
             echo "${key}_commit=${dep_sha}"
-            echo "${key}_version=${dep_sha:0:12}"
+            echo "${key}_version=${dep_sha:0:7}"
         done
     } >>"$GITHUB_OUTPUT"
 fi
