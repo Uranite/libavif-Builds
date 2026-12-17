@@ -7,7 +7,7 @@
     "aom": {
       "repo": "https://aomedia.googlesource.com/aom",
       "ref": "main",
-      "sha": "36cfe5439c689127667acf9741aefb6818b9820d"
+      "sha": "97f01dc470d4a5b2821168cad22e2f3274fa5b4c"
     },
     "svt": {
       "repo": "https://github.com/Uranite/svt-av1-tritium.git",
