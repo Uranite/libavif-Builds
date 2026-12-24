@@ -15,7 +15,7 @@ index 5459cf811d..6cceb57298 100644
      # expected by avifenc's lossless version check.
      avif_git_download_args(
 -        _svt_download_args "https://gitlab.com/AOMediaCodec/SVT-AV1.git" "${AVIF_SVT_GIT_TAG}" "${AVIF_SVT_UPSTREAM_TAG}"
-+        _svt_download_args "https://github.com/Uranite/svt-av1-tritium.git" "${AVIF_SVT_GIT_TAG}" "${AVIF_SVT_UPSTREAM_TAG}"
++        _svt_download_args "https://github.com/juliobbv-p/SVT-AV1-HDR.git" "${AVIF_SVT_GIT_TAG}" "${AVIF_SVT_UPSTREAM_TAG}"
      )
      FetchContent_Declare(
          svt EXCLUDE_FROM_ALL ${_svt_download_args}

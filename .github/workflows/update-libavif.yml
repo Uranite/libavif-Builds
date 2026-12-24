@@ -39,7 +39,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add pin.json
-          git commit -m "Update pins: libavif ${{ steps.update.outputs.version }}, libaom ${{ steps.update.outputs.aom_version }}, SVT-AV1-Tritium ${{ steps.update.outputs.svt_version }}"
+          git commit -m "Update pins: libavif ${{ steps.update.outputs.version }}, libaom ${{ steps.update.outputs.aom_version }}, SVT-AV1-HDR ${{ steps.update.outputs.svt_version }}"
           git push
 
       # Pushes made with GITHUB_TOKEN do not start workflow runs, so start the

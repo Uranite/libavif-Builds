@@ -2,7 +2,7 @@ diff --git a/src/codec_svt.c b/src/codec_svt.c
 index 395afc8044..35f8f5faae 100644
 --- a/src/codec_svt.c
 +++ b/src/codec_svt.c
-@@ -226,6 +226,19 @@ static avifResult svtCodecEncodeImage(avifCodec * codec,
+@@ -226,6 +226,17 @@ static avifResult svtCodecEncodeImage(avifCodec * codec,
              svt_config->intra_period_length = encoder->keyframeInterval - 1;
          }
  
@@ -16,18 +16,16 @@ index 395afc8044..35f8f5faae 100644
 +        svt_config->ac_bias = 0;
 +        svt_config->sharp_tx = 0;
 +        svt_config->noise_norm_strength = 0;
-+        svt_config->light_rdoq = 0;
-+        svt_config->auto_tiling = 0;
 +
  #if SVT_AV1_CHECK_VERSION(0, 9, 1)
          for (uint32_t i = 0; i < codec->csOptions->count; ++i) {
              const avifCodecSpecificOption * entry = &codec->csOptions->entries[i];
-@@ -243,6 +256,9 @@ static avifResult svtCodecEncodeImage(avifCodec * codec,
+@@ -243,6 +254,9 @@ static avifResult svtCodecEncodeImage(avifCodec * codec,
          }
  #endif
  
 +        avifDiagnosticsPrintf(codec->diag,
-+                              "This libavif fork uses SVT-AV1-Tritium with tune 3 enabled and the following features disabled: qp-scale-compress-strength, ac-bias, sharp-tx, noise-norm-strength, light-rdoq, and auto-tiling.");
++                              "This libavif fork uses SVT-AV1-HDR with tune 3 enabled and the following features disabled: qp-scale-compress-strength, ac-bias, sharp-tx, and noise-norm-strength.");
 +
  #if SVT_AV1_CHECK_VERSION(3, 0, 0)
          svt_config->lossless = quality == AVIF_QUALITY_LOSSLESS;

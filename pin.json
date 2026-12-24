@@ -10,9 +10,9 @@
       "sha": "16c899ba7a18dee1089fee88053ba98c236e1727"
     },
     "svt": {
-      "repo": "https://github.com/Uranite/svt-av1-tritium.git",
-      "ref": "main",
-      "sha": "b4ad8df847a17bf91a369f3f62944fbf9ed85f95"
+      "repo": "https://github.com/juliobbv-p/SVT-AV1-HDR.git",
+      "ref": "avifimpr",
+      "sha": "db035c352f09cac498de4662cd59b1371b989922"
     }
   }
 }

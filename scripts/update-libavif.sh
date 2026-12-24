@@ -4,7 +4,7 @@
 # commits and update the pin file.
 #
 # - Resolves the newest commit for libavif (UPSTREAM_REF, default: the ref in
-#   pin.json, or main) and for libaom and SVT-AV1-Tritium (default: main).
+#   pin.json, or main) and for libaom and SVT-AV1-HDR (default: main).
 # - Compares each commit against pin.json and rewrites the pin when anything
 #   changed.
 # - Emits changed=true only when a pinned commit itself is new, so the caller
@@ -15,8 +15,8 @@
 #   UPSTREAM_REF   libavif branch/tag/commit         (default: pin ref, else main)
 #   AOM_REPO       libaom repository URL             (default: pin repo, else googlesource)
 #   AOM_REF        libaom branch/tag/commit          (default: pin ref, else main)
-#   SVT_REPO       SVT-AV1-Tritium repository URL    (default: pin repo, else GitHub)
-#   SVT_REF        SVT-AV1-Tritium branch/tag/commit (default: pin ref, else main)
+#   SVT_REPO       SVT-AV1-HDR repository URL        (default: pin repo, else GitHub)
+#   SVT_REF        SVT-AV1-HDR branch/tag/commit     (default: pin ref, else avifimpr)
 #   DRY_RUN        1 to skip writing the pin file
 
 set -euo pipefail
@@ -65,9 +65,9 @@ resolve_git_sha() {
 }
 
 DEP_KEYS=(aom svt)
-DEP_LABELS=(libaom SVT-AV1-Tritium)
-DEP_REPOS=(https://aomedia.googlesource.com/aom https://github.com/Uranite/svt-av1-tritium.git)
-DEP_REFS=(main main)
+DEP_LABELS=(libaom SVT-AV1-HDR)
+DEP_REPOS=(https://aomedia.googlesource.com/aom https://github.com/juliobbv-p/SVT-AV1-HDR.git)
+DEP_REFS=(main avifimpr)
 DEP_REPO_ENVS=(AOM_REPO SVT_REPO)
 DEP_REF_ENVS=(AOM_REF SVT_REF)
 
