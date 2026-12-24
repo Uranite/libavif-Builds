@@ -51,4 +51,4 @@ jobs:
         run: |
           gh workflow run pgo-build.yml --ref main \
             -f source_repo="${{ steps.update.outputs.repo }}" \
-            -f source_ref="${{ steps.update.outputs.commit }}"
+            -f source_ref="${{ steps.update.outputs.version }}"
