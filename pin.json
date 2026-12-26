@@ -11,8 +11,8 @@
     },
     "svt": {
       "repo": "https://github.com/juliobbv-p/SVT-AV1-HDR.git",
-      "ref": "avifimpr",
-      "sha": "63dc603f5f5f0c495860e1da2c77fbbb170561fa"
+      "ref": "main",
+      "sha": "d0b7bb6092628e8c3f2f13cf2abe485ec77c6cb4"
     }
   }
 }

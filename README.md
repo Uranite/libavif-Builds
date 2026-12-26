@@ -32,7 +32,7 @@ the release assets for what is actually available.
 A small patch set in `patches/` is applied to upstream libavif before building:
 
 - libaom is built from its latest `main` branch instead of the pinned release.
-- SVT-AV1 is built from the [SVT-AV1-HDR](https://github.com/juliobbv-p/SVT-AV1-HDR/tree/avifimpr) fork's `avifimpr` branch instead of upstream SVT-AV1.
+- SVT-AV1 is built from the [SVT-AV1-HDR](https://github.com/juliobbv-p/SVT-AV1-HDR) fork instead of upstream SVT-AV1.
 - Several SVT encoder options are disabled by default (`qp_scale_compress_strength`,
   `ac_bias`, `sharp_tx`, `noise_norm_strength`).
 - `tune 3` is used for single-image encodes.

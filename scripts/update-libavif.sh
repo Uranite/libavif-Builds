@@ -16,7 +16,7 @@
 #   AOM_REPO       libaom repository URL             (default: pin repo, else googlesource)
 #   AOM_REF        libaom branch/tag/commit          (default: pin ref, else main)
 #   SVT_REPO       SVT-AV1-HDR repository URL        (default: pin repo, else GitHub)
-#   SVT_REF        SVT-AV1-HDR branch/tag/commit     (default: pin ref, else avifimpr)
+#   SVT_REF        SVT-AV1-HDR branch/tag/commit     (default: pin ref, else main)
 #   DRY_RUN        1 to skip writing the pin file
 
 set -euo pipefail
@@ -67,7 +67,7 @@ resolve_git_sha() {
 DEP_KEYS=(aom svt)
 DEP_LABELS=(libaom SVT-AV1-HDR)
 DEP_REPOS=(https://aomedia.googlesource.com/aom https://github.com/juliobbv-p/SVT-AV1-HDR.git)
-DEP_REFS=(main avifimpr)
+DEP_REFS=(main main)
 DEP_REPO_ENVS=(AOM_REPO SVT_REPO)
 DEP_REF_ENVS=(AOM_REF SVT_REF)
 
