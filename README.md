@@ -20,12 +20,7 @@ On x86-64, try `icelake-server+znver5` (AVX-512), then `znver2` (AVX2), then
 `x86-64-v3+znver2` (any AVX2 CPU). A build that crashes with an illegal
 instruction means the CPU lacks the required features.
 
-Not every variant listed above is guaranteed to be present in a given release.
-Which builds are published depends on the GitHub Actions runner the workflow is
-assigned to: if that runner's CPU doesn't support a variant's required features,
-that variant is skipped and no file is uploaded. For example, a runner without
-`icelake-server` support produces no `icelake-server` build for that run. Check
-the release assets for what is actually available.
+Availability varies by release. A variant is only built if the assigned GitHub Actions runner's CPU supports it, so check the release assets for what is available.
 
 ## Patches
 
@@ -37,9 +32,7 @@ A small patch set in `patches/` is applied to upstream libavif before building:
 
 ## Credits
 
-Thanks to studies and contributions from afed, Emre, Ironclad, Itachi Uchiha,
-Khaoklong, Miss Ashenlight, Soda, SwareJonge, Trix, Yiss, and other people in
-the community for discovering the method to build the fastest binary.
+Thanks to studies and contributions from afed, Emre, Ironclad, Itachi Uchiha, Khaoklong, Miss Ashenlight, Soda, SwareJonge, Trix, Yiss, and other people in the community for discovering the method to build the fastest binary.
 
 ## License
 
