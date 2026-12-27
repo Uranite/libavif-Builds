@@ -36,5 +36,4 @@ Thanks to studies and contributions from afed, Emre, Ironclad, Itachi Uchiha, Kh
 
 ## License
 
-libavif is BSD 2-Clause. The dependencies are libaom (BSD 2-Clause), dav1d
-(BSD 2-Clause) and SVT-AV1 (BSD 3-Clause Clear).
+This repository is MIT licensed (see [LICENSE](LICENSE)).
