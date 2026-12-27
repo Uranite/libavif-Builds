@@ -21,7 +21,6 @@ $pgoDir = Join-Path $work 'pgo'
 $profData = Join-Path $pgoDir 'default.profdata'
 $outDir = Join-Path (Join-Path (Join-Path $workRoot 'out') $env:PLATFORM_LABEL) $env:NAME
 $images = if ($env:PGO_IMAGES) { $env:PGO_IMAGES } else { Join-Path $workRoot 'images' }
-$preset = '4'
 
 function ConvertTo-CmakePath([string]$Path) {
     return $Path -replace '\\', '/'
@@ -118,14 +117,14 @@ function Invoke-Training {
     Remove-Item -Recurse -Force $pgoDir, (Join-Path $work 'train') -ErrorAction SilentlyContinue
     New-Item -ItemType Directory -Force $pgoDir, (Join-Path $work 'train') | Out-Null
     $env:LLVM_PROFILE_FILE = Join-Path $pgoDir '%p.profraw'
-    Write-Host "profiling $($env:NAME) on $($pngs.Count) images with preset $preset"
+    Write-Host "profiling $($env:NAME) on $($pngs.Count) images with preset 4"
     $previous = $PSNativeCommandUseErrorActionPreference
     $PSNativeCommandUseErrorActionPreference = $false
     try {
         foreach ($png in $pngs) {
             $stem = Join-Path (Join-Path $work 'train') $png.BaseName
             $commands = @(
-                @((Join-Path $genDir 'avifenc.exe'), '-c', 'svt', '-s', $preset, '-q', '60', '-y', '444', '-d', '10', $png.FullName, "$stem-svt-444.avif"),
+                @((Join-Path $genDir 'avifenc.exe'), '-c', 'svt', '-s', '4', '-q', '60', '-y', '444', '-d', '10', $png.FullName, "$stem-svt-444.avif"),
                 @((Join-Path $genDir 'avifenc.exe'), '-c', 'aom', '-s', '6', '-q', '60', '-y', '444', '-d', '10', $png.FullName, "$stem-aom-444.avif"),
                 @((Join-Path $genDir 'avifdec.exe'), "$stem-svt-444.avif", "$stem-svt-444.png"),
                 @((Join-Path $genDir 'avifdec.exe'), "$stem-aom-444.avif", "$stem-aom-444.png")
@@ -212,7 +211,7 @@ if ($script:VariantSkipped) {
     return
 }
 
-$useFlags = "$($env:ARCH_FLAGS) $($env:BASE_OPT) -fprofile-use=$(ConvertTo-CmakePath $profData) -fvisibility=hidden -fvisibility-inlines-hidden -Wno-profile-instr-unprofiled -Wno-profile-instr-out-of-date -Wno-profile-instr-missing"
+$useFlags = "$($env:ARCH_FLAGS) $($env:BASE_OPT) -fprofile-use=$(ConvertTo-CmakePath $profData) -fvisibility=hidden -fvisibility-inlines-hidden"
 $useLink = "$($env:LINK_OPT) -fprofile-use=$(ConvertTo-CmakePath $profData) -fvisibility=hidden -fvisibility-inlines-hidden"
 Invoke-BuildStage $useDir $useFlags $useLink @('avifenc', 'avifdec', 'avifgainmaputil')
 

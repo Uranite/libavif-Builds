@@ -15,7 +15,6 @@ pgo_dir="$work/pgo"
 profdata="$pgo_dir/default.profdata"
 out_dir="$work_root/out/$PLATFORM_LABEL/$NAME"
 images="${PGO_IMAGES:-$work_root/images}"
-preset="4"
 
 export CC="${CC:-clang}"
 export CXX="${CXX:-clang++}"
@@ -123,10 +122,10 @@ train_profile() {
     rm -rf "$pgo_dir" "$work/train"
     mkdir -p "$pgo_dir" "$work/train"
     export LLVM_PROFILE_FILE="$pgo_dir/%p.profraw"
-    echo "profiling $NAME on ${#imgs[@]} images with preset $preset"
+    echo "profiling $NAME on ${#imgs[@]} images with preset 4"
     for img in "${imgs[@]}"; do
         stem="$work/train/$(basename "${img%.png}")"
-        run_training "$gen_dir/avifenc" -c svt -s "$preset" -q 60 -y 444 -d 10 "$img" "$stem-svt-444.avif"
+        run_training "$gen_dir/avifenc" -c svt -s 4 -q 60 -y 444 -d 10 "$img" "$stem-svt-444.avif"
         run_training "$gen_dir/avifenc" -c aom -s 6 -q 60 -y 444 -d 10 "$img" "$stem-aom-444.avif"
         run_training "$gen_dir/avifdec" "$stem-svt-444.avif" "$stem-svt-444.png"
         run_training "$gen_dir/avifdec" "$stem-aom-444.avif" "$stem-aom-444.png"
@@ -192,7 +191,7 @@ fi
 train_profile
 
 build_stage "$use_dir" \
-    "$ARCH_FLAGS $BASE_OPT -fprofile-use=$profdata -fvisibility=hidden -fvisibility-inlines-hidden -Wno-profile-instr-unprofiled -Wno-profile-instr-out-of-date -Wno-profile-instr-missing" \
+    "$ARCH_FLAGS $BASE_OPT -fprofile-use=$profdata -fvisibility=hidden -fvisibility-inlines-hidden" \
     "$LINK_OPT -fprofile-use=$profdata -fvisibility=hidden -fvisibility-inlines-hidden" \
     avifenc avifdec avifgainmaputil
 
