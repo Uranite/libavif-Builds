@@ -7,7 +7,7 @@
     "aom": {
       "repo": "https://aomedia.googlesource.com/aom",
       "ref": "main",
-      "sha": "49c68d1f0f2fa8e642567d75b5b3382782c873c1"
+      "sha": "533ba0fe0e43b9460938e573b2c78212fa64570d"
     },
     "svt": {
       "repo": "https://github.com/juliobbv-p/SVT-AV1-HDR.git",
