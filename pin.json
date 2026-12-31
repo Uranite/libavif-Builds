@@ -1,13 +1,13 @@
 {
   "repo": "AOMediaCodec/libavif",
   "ref": "main",
-  "sha": "5fe987bb5a79625e084b92675b7f4193a3ad815e",
-  "date": "2026-12-18T11:28:01Z",
+  "sha": "32150627f2fa8dc3215e492c20d9e90836489cbe",
+  "date": "2026-12-30T21:46:39Z",
   "deps": {
     "aom": {
       "repo": "https://aomedia.googlesource.com/aom",
       "ref": "main",
-      "sha": "533ba0fe0e43b9460938e573b2c78212fa64570d"
+      "sha": "1ac0eace3fe5dfe4ce32421573ac4c4cc528306c"
     },
     "svt": {
       "repo": "https://github.com/juliobbv-p/SVT-AV1-HDR.git",
