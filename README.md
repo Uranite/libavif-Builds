@@ -6,9 +6,6 @@ Releases.
 
 ## Downloads
 
-Pick the variant that matches your CPU. If you are unsure, use
-`x86-64-v3+znver2` on x86-64.
-
 | Platform | Architecture | Variant |
 | --- | --- | --- |
 | Windows | x86-64 | `icelake-server + znver5`, `znver2`, `x86-64-v3 + znver2` |
@@ -16,9 +13,7 @@ Pick the variant that matches your CPU. If you are unsure, use
 | Linux | x86-64 | `icelake-server + znver5`, `znver2`, `x86-64-v3 + znver2` |
 | macOS | arm64 | `armv8.5-a+simd+crypto + apple-m3` |
 
-On x86-64, try `icelake-server+znver5` (AVX-512), then `znver2` (AVX2), then
-`x86-64-v3+znver2` (any AVX2 CPU). A build that crashes with an illegal
-instruction means the CPU lacks the required features.
+Pick the variant that matches your CPU. On x86-64, prefer `icelake-server+znver5` (AVX-512), then `znver2` (AVX2), then `x86-64-v3+znver2` (any AVX2 CPU). If you are unsure, use `x86-64-v3+znver2`. If the build crashes with an illegal instruction, that means the CPU lacks the required features.
 
 Availability varies by release. A variant is only built if the assigned GitHub Actions runner's CPU supports it, so check the release assets for what is available.
 

@@ -97,15 +97,18 @@ CANDIDATE="$(jq -n \
     '{repo: $repo, ref: $ref, sha: $sha, date: $date, deps: {}}')"
 
 CHANGED=false
+LIB_CHANGED=false
 PIN_SHA="$(pin_get '.sha')"
 if [[ -n "$PIN_SHA" && "$PIN_SHA" == "$COMMIT" ]]; then
     log "Pinned libavif commit already matches upstream"
 else
     CHANGED=true
+    LIB_CHANGED=true
     log "New libavif commit: ${PIN_SHA:-<none>} -> ${COMMIT}"
 fi
 
 declare -A DEP_SHAS=()
+declare -A DEP_CHANGED=()
 for i in "${!DEP_KEYS[@]}"; do
     key="${DEP_KEYS[$i]}"
     label="${DEP_LABELS[$i]}"
@@ -122,9 +125,11 @@ for i in "${!DEP_KEYS[@]}"; do
     DEP_SHAS[$key]="$sha"
 
     if [[ -n "$old_sha" && "$old_sha" == "$sha" ]]; then
+        DEP_CHANGED[$key]=false
         log "Pinned ${label} commit already matches upstream"
     else
         CHANGED=true
+        DEP_CHANGED[$key]=true
         log "New ${label} commit: ${old_sha:-<none>} -> ${sha}"
     fi
 
@@ -152,6 +157,24 @@ if [[ "$PIN_CHANGED" == "true" ]]; then
     fi
 fi
 
+TITLE_PARTS=()
+if [[ "$LIB_CHANGED" == "true" ]]; then
+    TITLE_PARTS+=("libavif ${SHORT_COMMIT}")
+fi
+for i in "${!DEP_KEYS[@]}"; do
+    key="${DEP_KEYS[$i]}"
+    if [[ "${DEP_CHANGED[$key]}" == "true" ]]; then
+        dep_sha="${DEP_SHAS[$key]}"
+        TITLE_PARTS+=("${DEP_LABELS[$i]} ${dep_sha:0:7}")
+    fi
+done
+TITLE="Update pins"
+SEP=": "
+for part in "${TITLE_PARTS[@]}"; do
+    TITLE+="${SEP}${part}"
+    SEP=", "
+done
+
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
     {
         echo "changed=${CHANGED}"
@@ -160,6 +183,7 @@ if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
         echo "ref=${UPSTREAM_REF}"
         echo "version=${SHORT_COMMIT}"
         echo "commit=${COMMIT}"
+        echo "title=${TITLE}"
         for key in "${DEP_KEYS[@]}"; do
             dep_sha="${DEP_SHAS[$key]}"
             echo "${key}_commit=${dep_sha}"

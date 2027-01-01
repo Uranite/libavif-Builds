@@ -291,10 +291,10 @@ jobs:
             echo "| --- | --- | --- |"
             printf '%s' "$table"
             echo
-            echo "On x86-64, if you're unsure, use \`x86-64-v3+znver2\`."
+            echo "On x86-64, prefer \`icelake-server+znver5\` (AVX-512), then \`znver2\` (AVX2), then \`x86-64-v3+znver2\` (any AVX2 CPU). If you are unsure, use \`x86-64-v3+znver2\`."
             echo "On arm64 there is one build per platform. \`armv8.5-a+simd+crypto\` is tuned for Apple Silicon on macOS, and \`armv8.7-a+crypto+sm4+sha3+fp16+sve+sve2\` is tuned for \`oryon-1\` on Windows."
             echo
-            echo "If a variant crashes with an illegal instruction on startup, your CPU lacks the required features. Use the next variant in the list."
+            echo "If a variant crashes with an illegal instruction on startup, your CPU lacks the required features. Try the next variant up the list."
             echo
             echo "Availability varies per run. A variant is only built when the runner assigned to it supports that variant's instructions. If an asset is missing, the build was skipped on that runner."
             echo
