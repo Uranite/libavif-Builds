@@ -298,9 +298,7 @@ jobs:
             echo
             echo "Availability varies per run. A variant is only built when the runner assigned to it supports that variant's instructions. If an asset is missing, the build was skipped on that runner."
             echo
-            echo "Thanks to studies and contributions from afed, Emre, Ironclad, Itachi Uchiha,"
-            echo "Khaoklong, Miss Ashenlight, Soda, SwareJonge, Trix, Yiss, and other people in"
-            echo "the community for discovering the method to build the fastest binary."
+            echo "Thanks to studies and contributions from afed, Emre, Ironclad, Itachi Uchiha, Khaoklong, Miss Ashenlight, Soda, SwareJonge, Trix, Yiss, and other people in the community for discovering the method to build the fastest binary."
           } > "$RUNNER_TEMP/release-notes.md"
 
       - name: Create release
